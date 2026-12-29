@@ -1,0 +1,142 @@
+# Cost & Usage Observability - Databricks Asset Bundle
+#
+# This bundle deploys a cost monitoring demo with:
+#   - Unity Catalog schema + tables (gold marts)
+#   - Spark Declarative Pipeline for ETL
+#   - AI/BI Dashboard for cost visualization
+#   - Genie Space for natural language querying
+#
+# ── Deploy commands (run these in order) ─────────────────────────────────
+#   1. databricks bundle deploy --var catalog=nivedita_workspace --var schema=demo_demo_project_8f1e6f --var warehouse_id=2900507eb0f16a78
+#   2. databricks bundle run cost_usage_setup --var catalog=nivedita_workspace --var schema=demo_demo_project_8f1e6f --var warehouse_id=2900507eb0f16a78
+#
+# After deployment, access:
+#   - Dashboard: See Deployed Resources panel in the Databricks App
+#   - Genie: Navigate to the "Cost Observability Copilot" space in Genie
+#
+# Teardown: databricks bundle destroy --auto-approve
+
+bundle:
+  name: cost_usage_observability
+
+variables:
+  catalog:
+    description: "Unity Catalog for demo resources"
+  schema:
+    description: "Schema within the catalog"
+  warehouse_id:
+    description: "SQL Warehouse ID for dashboard + Genie"
+
+sync:
+  include:
+    - "src/**"
+    - "data_generation/**"
+    - "specifications/**"
+    - "README.md"
+    - "resources.json"
+  exclude:
+    - "app/node_modules/**"
+    - "app/.venv/**"
+    - "app/dist/**"
+    - "app/client/dist/**"
+
+targets:
+  dev:
+    default: true
+    mode: development
+  prod:
+    mode: production
+
+resources:
+  # Schema for demo resources
+  schemas:
+    cost_usage_schema:
+      name: ${var.schema}
+      catalog_name: ${var.catalog}
+      comment: "Cost & Usage Observability data schema"
+
+  # Spark Declarative Pipeline for ETL
+  pipelines:
+    cost_usage_pipeline:
+      name: "[${bundle.target}] Cost & Usage Pipeline"
+      catalog: ${resources.schemas.cost_usage_schema.catalog_name}
+      target: ${resources.schemas.cost_usage_schema.name}
+      serverless: true
+      photon: true
+      mode: development
+      channel: current
+      libraries:
+        # No SQL/PY files yet - using direct SQL generation task
+        - file:
+            path: ./data_generation/create_gold_tables.sql
+      configuration:
+        spark.master: "local[*]"
+        spark.databricks.pip.timeoutSeconds: "600"
+
+  # AI/BI Dashboard for cost visualization
+  dashboards:
+    cost_usage_dashboard:
+      display_name: "[${bundle.target}] Cost & Usage Observability Dashboard"
+      file_path: ./src/snapshot/dashboard.html
+      warehouse_id: ${var.warehouse_id}
+
+  # Setup job - creates data, runs pipeline, deploys Genie, exports IDs
+  jobs:
+    cost_usage_setup:
+      name: "[${bundle.target}] Cost & Usage Setup"
+      description: "Generate data → run pipeline → deploy Genie → export resources"
+      
+      tasks:
+        - task_key: generate_data
+          notebook_task:
+            notebook_path: ./src/deploy/generate_data.py
+            base_parameters:
+              catalog: ${resources.schemas.cost_usage_schema.catalog_name}
+              schema: ${resources.schemas.cost_usage_schema.name}
+          environment_key: sdk_default
+
+        - task_key: run_pipeline
+          depends_on:
+            - task_key: generate_data
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.cost_usage_pipeline.id}
+
+        - task_key: deploy_genie
+          depends_on:
+            - task_key: generate_data
+          notebook_task:
+            notebook_path: ./src/deploy/deploy_genie.py
+            base_parameters:
+              catalog: ${resources.schemas.cost_usage_schema.catalog_name}
+              schema: ${resources.schemas.cost_usage_schema.name}
+              warehouse_id: ${var.warehouse_id}
+          environment_key: sdk_latest
+
+        - task_key: export_resources
+          depends_on:
+            - task_key: run_pipeline
+            - task_key: deploy_genie
+          notebook_task:
+            notebook_path: ./src/deploy/export_resources.py
+            base_parameters:
+              catalog: ${resources.schemas.cost_usage_schema.catalog_name}
+              schema: ${resources.schemas.cost_usage_schema.name}
+              app_name: "cost-usage-demo"
+              dashboard_id: ${resources.dashboards.cost_usage_dashboard.id}
+              pipeline_id: ${resources.pipelines.cost_usage_pipeline.id}
+              warehouse_id: ${var.warehouse_id}
+              genie_space_id: "{{tasks.deploy_genie.values.genie_space_id}}"
+          environment_key: sdk_latest
+
+      environments:
+        - environment_key: sdk_default
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-sdk>=0.114.0"
+              - "faker"
+        - environment_key: sdk_latest
+          spec:
+            client: "4"
+            dependencies:
+              - "databricks-sdk>=0.114.0"

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cost & Usage Observability Dashboard - Deployed</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+            background: #f5f7fb;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 { color: #1F2530; margin-bottom: 10px; }
+        h2 { color: #094074; margin-top: 0; }
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+        .status-deployed { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .value { color: #4F7CE3; font-size: 1.2em; }
+        .note { color: #666; font-style: italic; margin-top: 20px; }
+        ul { line-height: 1.8; }
+        a { color: #4F7CE3; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>📊 Cost & Usage Observability Dashboard</h1>
+        <p><strong>Project:</strong> Cost & Usage Observability Demo</p>
+        <p><strong>Owner:</strong> MetaAnalytix Finance Team</p>
+    </div>
+
+    <div class="card">
+        <h2>Deployment Status</h2>
+        <p><span class="status status-pending">Pending Dashboard Creation</span></p>
+        <p>The AI/BI dashboard configuration is ready, but the actual dashboard needs to be created in the Databricks workspace.</p>
+        
+        <h3>Next Steps</h3>
+        <ol>
+            <li>Run the setup job to create all tables: <code>databricks bundle run cost_usage_setup</code></li>
+            <li>Create the dashboard in SQL Editor using the dashboard.JSON template (to be provided)</li>
+            <li>Update the dashboard reference in this bundle</li>
+        </ol>
+    </div>
+
+    <div class="card">
+        <h2>Access Points</h2>
+        <ul>
+            <li><strong>Genie Space:</strong> "Cost Observability Copilot" (available after setup job runs)</li>
+            <li><strong>Genie Space ID:</strong> <span id="genieId">Not yet deployed</span></li>
+            <li><strong>Dashboard:</strong> To be created in Lakeview</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Story Snapshot</h2>
+        <p><strong>Protagonist:</strong> Elena Ruiz, VP Finance at MetaAnalytix</p>
+        <p><strong>Catalyst:</strong> Monthly DBU cost spiked to <span class="value">$4.2M</span> (3.5x budget of $1.2M)</p>
+        <p><strong>Discovery:</strong> "Project X" tag responsible for 68% of overspend</p>
+        <p><strong>Resolution:</strong> Budget reallocation + capped-spend policy for AI/BI workspace</p>
+    </div>
+
+    <p class="note">
+        This is a placeholder page. After running the setup job, access the actual dashboard through the 
+        Deployed Resources panel in your Databricks App or directly in Lakeview.
+    </p>
+
+    <script>
+        // Fetch resource IDs from deployed app config if available
+        fetch('/api/config')
+            .then(r => r.json())
+            .then(d => {
+                if (d.genieSpaceId) {
+                    document.getElementById('genieId').textContent = d.genieSpaceId;
+                }
+            })
+            .catch(() => {});
+    </script>
+</body>
+</html>

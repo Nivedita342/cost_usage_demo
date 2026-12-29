@@ -1,0 +1,10 @@
+{
+  "note": "This project's own deployed resources, written by the app each time it resolves their links for the project's target workspace. The POV deck stage takes addresses from here first, then from seed-live-demo.json.",
+  "assets": [
+    {
+      "kind": "warehouse",
+      "label": "SQL Warehouse",
+      "url": "https://dbc-a3dc51b6-3274.cloud.databricks.com/sql/warehouses/2900507eb0f16a78"
+    }
+  ]
+}

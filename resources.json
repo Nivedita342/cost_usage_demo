@@ -1,0 +1,24 @@
+{
+  "capabilities": {
+    "buildable": [
+      "synthetic-data-gen",
+      "aibi-dashboards",
+      "genie"
+    ],
+    "talking_track": [
+      "unity-catalog",
+      "lakeflow-connect",
+      "genie-code",
+      "genie-one"
+    ]
+  },
+  "resource_suffix": "8f1e6f",
+  "created_resources": {
+    "data_generation_status": "SQL script created in data_generation/create_gold_tables.sql - manual execution required due to auth profile lacking SQL scopes",
+    "schema": "nivedita_workspace.demo_demo_project_8f1e6f",
+    "warehouse_id": "2900507eb0f16a78",
+    "bundle_status": "databricks.yml created - ready for deployment",
+    "bundle_file": "databricks.yml",
+    "bundle_name": "cost_usage_observability"
+  }
+}
